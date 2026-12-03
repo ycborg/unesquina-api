@@ -1,0 +1,39 @@
+# Sobe o banco (Postgres) e a API juntos:  docker compose up -d --build
+# Antes, copie .env.example para .env e troque as senhas.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: eventos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?defina APP_DB_PASSWORD no .env}
+    volumes:
+      - dados:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    ports:
+      # Só na própria máquina (para desenvolvimento via túnel SSH); não fica exposto na internet
+      - "127.0.0.1:${DB_PORTA_LOCAL:-5434}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d eventos"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://eventos_api:${APP_DB_PASSWORD}@db:5432/eventos
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5520}
+    ports:
+      - "127.0.0.1:${API_PORTA_LOCAL:-3010}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dados:
