@@ -5,6 +5,9 @@ Feita com **Node.js + Express** e banco **PostgreSQL**.
 
 > Trabalho de Desenvolvimento Web — Ycaro Gabriell Borges e Icaro Moura Siani.
 
+A API ficou no ar durante a entrega e foi desligada depois da nota. Para usar, rode localmente ([como rodar](#como-rodar)).
+O site está em [ycborg/unesquina](https://github.com/ycborg/unesquina), publicado em modo demonstração em https://ycborg.github.io/unesquina/.
+
 ## Rotas
 
 | Método | Rota | O que faz |
